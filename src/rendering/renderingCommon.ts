@@ -120,8 +120,13 @@ export default {
         el.replaceChildren(this.renderContainer([tagsRow]))
     },
 
-    renderIssue(issue: IJiraIssue, compact = false): HTMLElement {
-        const tagsRow = createDiv('ji-tags has-addons')
+    renderIssue(issue: IJiraIssue, compact = false, inline = false): HTMLElement {
+        let tagsRow
+        if (inline) {
+            tagsRow = createSpan({ cls: 'ji-tags has-addons' })
+        } else {
+            tagsRow = createDiv({ cls: 'ji-tags has-addons' })
+        }
         this.renderAccountColorBand(issue.account, tagsRow)
         if (issue.fields.issuetype.iconUrl) {
             createEl('img', {
@@ -139,6 +144,21 @@ export default {
             JIRA_STATUS_COLOR_MAP[issue.fields.status.statusCategory.colorName] ||
             'is-light'
         createSpan({ cls: `ji-tag no-wrap ${statusColor}`, text: issue.fields.status.name, title: issue.fields.status.description, attr: { 'data-status': issue.fields.status.name }, parent: tagsRow })
+        return tagsRow
+    },
+
+    renderIssueStatusOnly(issue: IJiraIssue, inline = false): HTMLElement {
+        let tagsRow
+        if (inline) {
+            tagsRow = createSpan({ cls: 'ji-tags has-addons' })
+        } else {
+            tagsRow = createDiv({ cls: 'ji-tags has-addons' })
+        }
+        this.renderAccountColorBand(issue.account, tagsRow)
+        const statusColor = JIRA_STATUS_COLOR_MAP_BY_NAME[issue.fields.status.name] ||
+            JIRA_STATUS_COLOR_MAP[issue.fields.status.statusCategory.colorName] ||
+            'is-light'
+        createSpan({ cls: `ji-tag no-wrap ${statusColor}`, text: issue.fields.status.name, title: `${issue.key}: ${issue.fields.status.description}`, attr: { 'data-status': issue.fields.status.name }, parent: tagsRow })
         return tagsRow
     },
 
